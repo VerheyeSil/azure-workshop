@@ -118,7 +118,7 @@ Your resource group stays (it belongs to the instructor), but it should be empty
 | Problem | Fix |
 | --- | --- |
 | `AuthorizationFailed` during `terraform apply` | Wrong subscription or name: check `az account show` and `name` in `terraform.tfvars` |
-| `No available instances to satisfy this request` | Azure is out of capacity in that region: add `app_location = "northeurope"` (or `germanywestcentral`, `francecentral`) to `terraform.tfvars` and run `terraform apply` again |
+| `No available instances to satisfy this request` | Azure is out of capacity in that region: add `app_location = "northeurope"` (or `norwayeast`) to `terraform.tfvars` and run `terraform apply` again |
 | `resource group not found` | Your `name` doesn't match the one the instructor registered |
 | App shows *PermissionDenied* or *401* | Wait 5 minutes for the role assignment, then refresh |
 | App shows an error page right after deploying | Web app → **Log stream** in the portal shows the real error |

@@ -31,6 +31,6 @@ variable "location" {
 
 variable "app_location" {
   type        = string
-  description = "Region for your App Service plan and web app. If Azure says 'No available instances', try northeurope, germanywestcentral or francecentral."
+  description = "Region for your App Service plan and web app. If Azure says 'No available instances', try northeurope or norwayeast."
   default     = "swedencentral"
 }
