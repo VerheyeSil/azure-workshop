@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars. Your instructor gives you the shared values.
+name             = "anna"
+
+subscription_id  = "<from instructor>"
+foundry_id       = "<from instructor>"
+openai_endpoint  = "<from instructor>"
+model_deployment = "<from instructor>"

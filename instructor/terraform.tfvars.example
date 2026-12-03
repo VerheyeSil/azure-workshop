@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is ignored by git.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+
+trainees = {
+  # Add a test trainee with a second e-mail address of your own first,
+  # so you can walk through the whole lab as a guest.
+  testsil = "your.second.address@example.com"
+  # anna  = "anna@example.com"
+  # bram  = "bram@example.com"
+}

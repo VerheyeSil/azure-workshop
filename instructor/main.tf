@@ -1,0 +1,178 @@
+# Instructor setup: run this ONCE before the workshop, with your own (Owner) account.
+# It creates:
+#   - a shared resource group with one Foundry resource and one model deployment
+#   - a guest invitation per trainee
+#   - a resource group per trainee, with the right roles
+#
+# Destroy it all after the workshop with: terraform destroy
+
+terraform {
+  required_version = ">= 1.6"
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.0"
+    }
+    azuread = {
+      source  = "hashicorp/azuread"
+      version = "~> 3.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
+  }
+}
+
+provider "azurerm" {
+  features {
+    # So `terraform destroy` also removes whatever trainees left in their groups.
+    resource_group {
+      prevent_deletion_if_contains_resources = false
+    }
+  }
+  subscription_id = var.subscription_id
+
+  # Trainees can't register resource providers, so we do it here once.
+  resource_providers_to_register = ["Microsoft.Web", "Microsoft.CognitiveServices"]
+}
+
+provider "azuread" {}
+
+locals {
+  # Built-in role "Cognitive Services OpenAI User": call models, nothing else.
+  openai_user_role_id = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd"
+}
+
+resource "random_string" "suffix" {
+  length  = 5
+  special = false
+  upper   = false
+}
+
+# ---------------------------------------------------------------------------
+# Shared: one Foundry resource + one model deployment for everyone
+# ---------------------------------------------------------------------------
+
+resource "azurerm_resource_group" "shared" {
+  name     = "rg-workshop-shared"
+  location = var.location
+  tags     = { purpose = "azure-workshop" }
+}
+
+resource "azurerm_cognitive_account" "foundry" {
+  name                  = "foundry-workshop-${random_string.suffix.result}"
+  location              = azurerm_resource_group.shared.location
+  resource_group_name   = azurerm_resource_group.shared.name
+  kind                  = "AIServices"
+  sku_name              = "S0"
+  custom_subdomain_name = "foundry-workshop-${random_string.suffix.result}"
+
+  # No API keys: everyone (people and apps) signs in with Entra ID.
+  local_auth_enabled = false
+
+  tags = { purpose = "azure-workshop" }
+}
+
+resource "azurerm_cognitive_deployment" "chat" {
+  name                 = var.model_name
+  cognitive_account_id = azurerm_cognitive_account.foundry.id
+
+  model {
+    format  = "OpenAI"
+    name    = var.model_name
+    version = var.model_version
+  }
+
+  sku {
+    name     = "GlobalStandard"
+    capacity = var.model_capacity # in thousands of tokens per minute, shared by everyone
+  }
+}
+
+# ---------------------------------------------------------------------------
+# Per trainee: guest invite, own resource group, roles
+# ---------------------------------------------------------------------------
+
+resource "azuread_invitation" "trainee" {
+  for_each = var.trainees
+
+  user_email_address = each.value
+  user_display_name  = each.key
+  redirect_url       = "https://portal.azure.com"
+
+  message {
+    body = "You're invited to the Azure workshop. Accept this invite, then sign in at portal.azure.com."
+  }
+}
+
+resource "azurerm_resource_group" "trainee" {
+  for_each = var.trainees
+
+  name     = "rg-workshop-${each.key}"
+  location = var.location
+  tags     = { purpose = "azure-workshop", owner = each.key }
+}
+
+# Build anything, but only inside their own resource group.
+resource "azurerm_role_assignment" "trainee_contributor" {
+  for_each = var.trainees
+
+  scope                = azurerm_resource_group.trainee[each.key].id
+  role_definition_name = "Contributor"
+  principal_id         = azuread_invitation.trainee[each.key].user_id
+  principal_type       = "User"
+}
+
+# See the shared resource group (and the Foundry resource) in the portal.
+resource "azurerm_role_assignment" "trainee_shared_reader" {
+  for_each = var.trainees
+
+  scope                = azurerm_resource_group.shared.id
+  role_definition_name = "Reader"
+  principal_id         = azuread_invitation.trainee[each.key].user_id
+  principal_type       = "User"
+}
+
+# Call the model themselves (for running the app locally).
+resource "azurerm_role_assignment" "trainee_openai_user" {
+  for_each = var.trainees
+
+  scope                = azurerm_cognitive_account.foundry.id
+  role_definition_name = "Cognitive Services OpenAI User"
+  principal_id         = azuread_invitation.trainee[each.key].user_id
+  principal_type       = "User"
+}
+
+# Give their web app's managed identity access to the model, and nothing more:
+# they may only hand out the "Cognitive Services OpenAI User" role, only on this resource.
+resource "azurerm_role_assignment" "trainee_rbac_admin_on_foundry" {
+  for_each = var.trainees
+
+  scope                = azurerm_cognitive_account.foundry.id
+  role_definition_name = "Role Based Access Control Administrator"
+  principal_id         = azuread_invitation.trainee[each.key].user_id
+  principal_type       = "User"
+  condition_version    = "2.0"
+  condition            = <<-EOT
+    (
+     (
+      !(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})
+     )
+     OR
+     (
+      @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.openai_user_role_id}}
+     )
+    )
+    AND
+    (
+     (
+      !(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})
+     )
+     OR
+     (
+      @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.openai_user_role_id}}
+     )
+    )
+  EOT
+}
