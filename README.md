@@ -17,16 +17,19 @@ Your laptop ──az login──▶ Azure (workshop tenant)
 
 ## Before the workshop
 
-1. Accept the guest invitation in your e-mail and set up sign-in (MFA) when asked.
-2. Install: [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform](https://developer.hashicorp.com/terraform/install), [Python 3.12](https://www.python.org/downloads/), [Git](https://git-scm.com/downloads) and [VS Code](https://code.visualstudio.com/).
-3. Check that everything works:
+1. Accept the guest invitation in your e-mail and set up two-step verification (Microsoft Authenticator app) when asked.
+2. Install: [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform](https://developer.hashicorp.com/terraform/install), [uv](https://docs.astral.sh/uv/getting-started/installation/) (it installs Python for you), [Git](https://git-scm.com/downloads) and [VS Code](https://code.visualstudio.com/).
+3. Check that everything works, including signing in:
 
    ```bash
    az version
    terraform -version
-   python --version
+   uv --version
    git --version
+   az login --tenant <tenant id from your instructor>
    ```
+
+   Don't use `--use-device-code`: the workshop tenant blocks that sign-in method.
 
 ## The lab
 
@@ -54,18 +57,13 @@ The other values come from your instructor.
 
 ### 4. Run the app on your laptop first
 
-```bash
-python -m venv .venv
-# Windows:      .venv\Scripts\activate
-# macOS/Linux:  source .venv/bin/activate
-pip install -r app/requirements.txt
-```
-
-Copy `.env.example` to `.env`, fill it in, then:
+Copy `.env.example` to `.env` and fill it in, then:
 
 ```bash
-python app/app.py
+uv run --python 3.12 --with-requirements app/requirements.txt app/app.py
 ```
+
+The first time, uv downloads Python and the packages; after that it starts in a second.
 
 Open http://localhost:8000 and ask a question. It works without a key because `DefaultAzureCredential`
 uses your `az login`, and you have the role *Cognitive Services OpenAI User* on the model.
@@ -123,4 +121,5 @@ Your resource group stays (it belongs to the instructor), but it should be empty
 | `resource group not found` | Your `name` doesn't match the one the instructor registered |
 | App shows *PermissionDenied* or *401* | Wait 5 minutes for the role assignment, then refresh |
 | App shows an error page right after deploying | Web app → **Log stream** in the portal shows the real error |
-| `python` not found (Windows) | Try `py`, or reinstall Python with "Add to PATH" ticked |
+| `uv` not found right after installing | Open a new terminal so it picks up the new PATH |
+| Sign-in error 530035 | You used `--use-device-code`: run plain `az login --tenant <tenant id>` |
