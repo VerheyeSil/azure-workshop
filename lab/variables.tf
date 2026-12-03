@@ -25,6 +25,12 @@ variable "model_deployment" {
 
 variable "location" {
   type        = string
-  description = "Not used for your resources (they follow your resource group), kept so the instructor's snippet pastes cleanly"
+  description = "Region of the shared resources; kept so the instructor's snippet pastes cleanly"
+  default     = "swedencentral"
+}
+
+variable "app_location" {
+  type        = string
+  description = "Region for your App Service plan and web app. If Azure says 'No available instances', try northeurope, germanywestcentral or francecentral."
   default     = "swedencentral"
 }

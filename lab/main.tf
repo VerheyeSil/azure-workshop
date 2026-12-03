@@ -38,7 +38,7 @@ resource "random_integer" "suffix" {
 resource "azurerm_service_plan" "plan" {
   name                = "plan-workshop-${var.name}"
   resource_group_name = data.azurerm_resource_group.mine.name
-  location            = data.azurerm_resource_group.mine.location
+  location            = var.app_location # may differ from the resource group's region
   os_type             = "Linux"
   sku_name            = "B1" # smallest paid tier, about 2 cents an hour
 }
@@ -46,7 +46,7 @@ resource "azurerm_service_plan" "plan" {
 resource "azurerm_linux_web_app" "app" {
   name                = "app-workshop-${var.name}-${random_integer.suffix.result}"
   resource_group_name = data.azurerm_resource_group.mine.name
-  location            = data.azurerm_resource_group.mine.location
+  location            = var.app_location # may differ from the resource group's region
   service_plan_id     = azurerm_service_plan.plan.id
 
   # An identity for the app itself, so it can sign in without a password.
