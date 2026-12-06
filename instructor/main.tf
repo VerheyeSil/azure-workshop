@@ -34,7 +34,7 @@ provider "azurerm" {
   subscription_id = var.subscription_id
 
   # Trainees can't register resource providers, so we do it here once.
-  resource_providers_to_register = ["Microsoft.Web", "Microsoft.CognitiveServices"]
+  resource_providers_to_register = ["Microsoft.App", "Microsoft.ContainerRegistry", "Microsoft.CognitiveServices"]
 }
 
 provider "azuread" {}
@@ -42,6 +42,8 @@ provider "azuread" {}
 locals {
   # Built-in role "Cognitive Services OpenAI User": call models, nothing else.
   openai_user_role_id = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd"
+  # Built-in role "AcrPull": read images from a container registry, nothing else.
+  acr_pull_role_id = "7f951dda-4ed3-4680-a7ca-43fe172d538d"
 }
 
 resource "random_string" "suffix" {
@@ -172,6 +174,39 @@ resource "azurerm_role_assignment" "trainee_rbac_admin_on_foundry" {
      OR
      (
       @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.openai_user_role_id}}
+     )
+    )
+  EOT
+}
+
+# Let their app's identity pull images from their own registry, and nothing more:
+# they may only hand out the "AcrPull" role, only inside their own resource group.
+resource "azurerm_role_assignment" "trainee_rbac_admin_on_own_rg" {
+  for_each = var.trainees
+
+  scope                = azurerm_resource_group.trainee[each.key].id
+  role_definition_name = "Role Based Access Control Administrator"
+  principal_id         = azuread_invitation.trainee[each.key].user_id
+  principal_type       = "User"
+  condition_version    = "2.0"
+  condition            = <<-EOT
+    (
+     (
+      !(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})
+     )
+     OR
+     (
+      @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.acr_pull_role_id}}
+     )
+    )
+    AND
+    (
+     (
+      !(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})
+     )
+     OR
+     (
+      @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.acr_pull_role_id}}
      )
     )
   EOT

@@ -9,9 +9,9 @@ Your laptop ──az login──▶ Azure (workshop tenant)
                              │
    rg-workshop-<you>         │          rg-workshop-shared
    ┌──────────────────────┐  │          ┌───────────────────────┐
-   │ App Service plan (B1)│  │          │ Foundry resource      │
-   │ Web app ─ managed ───┼──┼─ role ──▶│  └─ model deployment  │
-   │           identity   │  │          └───────────────────────┘
+   │ Container registry   │  │          │ Foundry resource      │
+   │ Container app ─ its ─┼──┼─ role ──▶│  └─ model deployment  │
+   │      own identity    │  │          └───────────────────────┘
    └──────────────────────┘
 ```
 
@@ -76,23 +76,36 @@ terraform plan
 terraform apply
 ```
 
-Read the plan before you type `yes`: it should create **4** resources (a random number, an App Service plan,
-a web app and a role assignment). At the end Terraform prints your `url` and a `deploy_command`.
+Read the plan before you type `yes`: it should create **8** resources: a random number, a container registry,
+an identity for your app, two role assignments for that identity, a Container Apps environment and the
+container app. The environment takes a few minutes.
 
-### 6. Deploy your code
+At the end Terraform prints your `url`, a `build_command` and an `update_command`. Your app is already online,
+but it still runs a placeholder image: open the `url` and you'll see a Microsoft welcome page.
+
+### 6. Build and deploy your own image
+
+Your app runs as a container. The recipe is `app/Dockerfile`; Azure builds it for you, so you don't need Docker.
 
 ```bash
-cd app
-terraform -chdir=.. output -raw deploy_command
+terraform output -raw build_command
 ```
 
-Copy the command it prints and run it (still in the `app` folder). Azure installs your packages and starts the
-app; this takes a few minutes.
+Run the command it prints (from the `lab` folder). You'll see the build log scroll by. Then:
+
+```bash
+terraform output -raw update_command
+```
+
+Run that too: it tells your container app to use your new image.
 
 ### 7. Try it
 
-Open your `url`. Ask a question.
-If you get a permission error, wait 5 minutes: new role assignments take a moment to arrive.
+Open your `url` again. You should now see your own app. Ask a question.
+
+- If you get a permission error, wait 5 minutes: new role assignments take a moment to arrive.
+- The first request after a quiet period takes a few seconds: the app scales to zero when nobody uses it,
+  so it costs nothing while idle.
 
 ### 8. Look around in the portal
 
@@ -100,8 +113,9 @@ At [portal.azure.com](https://portal.azure.com), make sure the workshop director
 
 - **Resource groups → rg-workshop-\<you\>**: what Terraform made.
 - **Access control (IAM)**: why you can build here, and not in your neighbour's group.
-- Web app → **Identity**: the managed identity your app signs in with.
-- Web app → **Log stream**: watch requests come in while you use the app.
+- Container app → **Identity**: the identity your app signs in with.
+- Container app → **Log stream**: watch requests come in while you use the app.
+- Container registry → **Repositories**: the image you built.
 - **rg-workshop-shared**: the Foundry resource. Can you change it? Why not?
 
 ### 9. Clean up
@@ -118,9 +132,11 @@ Your resource group stays (it belongs to the instructor), but it should be empty
 | Problem | Fix |
 | --- | --- |
 | `AuthorizationFailed` during `terraform apply` | Wrong subscription or name: check `az account show` and `name` in `terraform.tfvars` |
-| `No available instances to satisfy this request` | Azure is out of capacity in that region: add `app_location = "northeurope"` (or `norwayeast`) to `terraform.tfvars` and run `terraform apply` again |
+| Capacity or quota error for the registry or container app | Try another region: add `app_location = "norwayeast"` (or `swedencentral`) to `terraform.tfvars` and run `terraform apply` again |
 | `resource group not found` | Your `name` doesn't match the one the instructor registered |
 | App shows *PermissionDenied* or *401* | Wait 5 minutes for the role assignment, then refresh |
-| App shows an error page right after deploying | Web app → **Log stream** in the portal shows the real error |
+| `az acr build` fails | Check you ran it from the `lab` folder (it needs `./app`) |
+| Still the welcome page after updating | Wait a minute and refresh; check Container app → **Revisions** for errors |
+| App shows an error page | Container app → **Log stream** in the portal shows the real error |
 | `uv` not found right after installing | Open a new terminal so it picks up the new PATH |
 | Sign-in error 530035 | You used `--use-device-code`: run plain `az login --tenant <tenant id>` |

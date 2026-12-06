@@ -8,6 +8,9 @@ Everything the trainees need is created here, from your own account (Owner of th
 - [ ] Budget with e-mail alerts in Cost Management (budgets only alert, they don't stop spending)
 - [ ] `az login` with your own account, `az account show` shows the right subscription
 
+- [ ] Container Apps works in your region (tested 6 Dec in North Europe). App Service is not used: new
+      subscriptions can have an App Service limit of 0 that only a support request lifts.
+
 ## 2. Dry run with a test trainee
 
 Do this first with only yourself as a trainee, using a **second e-mail address**, so you walk the lab as a guest
@@ -59,6 +62,7 @@ users. Then check **Entra ID → Users** and **Resource groups** in the portal t
 | Where | Role | Why |
 | --- | --- | --- |
 | Their own `rg-workshop-<name>` | Contributor | Build anything, only here |
+| Their own `rg-workshop-<name>` | Role Based Access Control Administrator, with a condition | Give their app read access to their own registry (AcrPull), and no other role |
 | `rg-workshop-shared` | Reader | See the Foundry resource in the portal |
 | Foundry resource | Cognitive Services OpenAI User | Call the model from their laptop |
-| Foundry resource | Role Based Access Control Administrator, with a condition | Give their web app access to the model, and no other role |
+| Foundry resource | Role Based Access Control Administrator, with a condition | Give their app access to the model, and no other role |
