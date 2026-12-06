@@ -88,13 +88,13 @@ but it still runs a placeholder image: open the `url` and you'll see a Microsoft
 Your app runs as a container. The recipe is `app/Dockerfile`; Azure builds it for you, so you don't need Docker.
 
 ```bash
-terraform output -raw build_command
+terraform output build_command
 ```
 
-Run the command it prints (from the `lab` folder). You'll see the build log scroll by. Then:
+Run the command it prints, without the quotes (from the `lab` folder). You'll see the build log scroll by. Then:
 
 ```bash
-terraform output -raw update_command
+terraform output update_command
 ```
 
 Run that too: it tells your container app to use your new image.
