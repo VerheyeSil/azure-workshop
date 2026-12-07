@@ -35,6 +35,8 @@ Your laptop ──az login──▶ Azure (workshop tenant)
 
 ### 1. Sign in to the workshop tenant
 
+Sign in again even if you did it during the pre-work: a login that hasn't been used for a day expires.
+
 ```bash
 az login --tenant <tenant id from your instructor>
 az account show --output table
@@ -80,24 +82,28 @@ Read the plan before you type `yes`: it should create **8** resources: a random 
 an identity for your app, two role assignments for that identity, a Container Apps environment and the
 container app. The environment takes a few minutes.
 
-At the end Terraform prints your `url`, a `build_command` and an `update_command`. Your app is already online,
+At the end Terraform prints your `url` and the names of your registry and app. Your app is already online,
 but it still runs a placeholder image: open the `url` and you'll see a Microsoft welcome page.
 
 ### 6. Build and deploy your own image
 
 Your app runs as a container. The recipe is `app/Dockerfile`; Azure builds it for you, so you don't need Docker.
+These commands ask Terraform for the names they need, so you can copy them exactly as they are
+(they work in bash and in PowerShell). Run them from the `lab` folder.
+
+Build the image in Azure (you'll see the build log scroll by):
 
 ```bash
-terraform output build_command
+az acr build --registry $(terraform output -raw acr_name) --image chat-app:v1 ./app
 ```
 
-Run the command it prints, without the quotes (from the `lab` folder). You'll see the build log scroll by. Then:
+Point your container app at the new image:
 
 ```bash
-terraform output update_command
+az containerapp update --name $(terraform output -raw app_name) --resource-group $(terraform output -raw resource_group) --image "$(terraform output -raw acr_login_server)/chat-app:v1"
 ```
 
-Run that too: it tells your container app to use your new image.
+Changed your code later? Run both again with `v2`, `v3` and so on instead of `v1`.
 
 ### 7. Try it
 
