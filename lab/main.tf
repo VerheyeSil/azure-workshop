@@ -131,6 +131,10 @@ resource "azurerm_container_app" "app" {
         value = var.model_deployment
       }
       env {
+        name  = "SYSTEM_PROMPT"
+        value = var.system_prompt
+      }
+      env {
         # Tells DefaultAzureCredential which identity to use inside Azure.
         name  = "AZURE_CLIENT_ID"
         value = azurerm_user_assigned_identity.app.client_id

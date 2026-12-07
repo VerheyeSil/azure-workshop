@@ -18,6 +18,9 @@ load_dotenv()  # reads .env when running locally; does nothing in Azure
 NAME = os.environ.get("GREETING_NAME", "stranger")
 ENDPOINT = os.environ.get("OPENAI_ENDPOINT", "")
 DEPLOYMENT = os.environ.get("MODEL_DEPLOYMENT", "")
+SYSTEM_PROMPT = os.environ.get(
+    "SYSTEM_PROMPT", "You are a helpful assistant. Answer in at most three sentences."
+)
 
 app = Flask(__name__)
 _client = None
@@ -76,7 +79,7 @@ def ask():
         response = get_client().chat.completions.create(
             model=DEPLOYMENT,
             messages=[
-                {"role": "system", "content": "You are a helpful assistant. Answer in at most three sentences."},
+                {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": question},
             ],
             max_completion_tokens=2000,  # includes the model's reasoning tokens

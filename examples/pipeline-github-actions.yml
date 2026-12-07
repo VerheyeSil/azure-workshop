@@ -1,0 +1,62 @@
+# REFERENCE ONLY: not run during the workshop.
+# This is what a pipeline does with the steps you ran by hand in the lab.
+# Any tool works the same way (Azure DevOps, GitLab, ...). To use it with GitHub Actions,
+# copy it to .github/workflows/ and set up the sign-in described below.
+#
+# Sign-in without secrets: the pipeline uses "workload identity federation".
+# You create an app registration (or managed identity) in Entra ID, add a federated credential
+# that trusts this GitHub repository, and give it roles, just like the app identity in the lab.
+# The three IDs below are not secrets.
+
+name: deploy
+
+on:
+  pull_request:          # show the plan on every pull request
+  push:
+    branches: [main]     # apply and deploy after merge
+
+permissions:
+  id-token: write        # lets the pipeline get a short-lived token instead of a stored password
+  contents: read
+
+env:
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"   # Terraform signs in with the same short-lived token
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - run: terraform init
+      # In a real pipeline the state lives in a shared backend (e.g. an Azure Storage account),
+      # not on a laptop, so every run sees the same infrastructure.
+
+      - run: terraform plan -out=tfplan
+
+      # Everything below only runs after a merge to main.
+      - if: github.ref == 'refs/heads/main'
+        run: terraform apply tfplan
+
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          TAG=${{ github.sha }}
+          az acr build --registry $(terraform output -raw acr_name) --image chat-app:$TAG ./app
+          az containerapp update \
+            --name $(terraform output -raw app_name) \
+            --resource-group $(terraform output -raw resource_group) \
+            --image "$(terraform output -raw acr_login_server)/chat-app:$TAG"

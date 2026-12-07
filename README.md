@@ -82,6 +82,10 @@ Read the plan before you type `yes`: it should create **8** resources: a random 
 an identity for your app, two role assignments for that identity, a Container Apps environment and the
 container app. The environment takes a few minutes.
 
+> **Think about it:** Terraform creates these in a specific order. Which resource has to exist before the
+> container app can be made, and how does Terraform know? (Look for references like
+> `azurerm_user_assigned_identity.app.id` in `main.tf`.)
+
 At the end Terraform prints your `url` and the names of your registry and app. Your app is already online,
 but it still runs a placeholder image: open the `url` and you'll see a Microsoft welcome page.
 
@@ -124,14 +128,61 @@ At [portal.azure.com](https://portal.azure.com), make sure the workshop director
 - Container registry → **Repositories**: the image you built.
 - **rg-workshop-shared**: the Foundry resource. Can you change it? Why not?
 
-### 9. Clean up
+### 9. Three short exercises
+
+**A. Change it with Terraform.** Add a line to `terraform.tfvars`:
+
+```hcl
+system_prompt = "You are a pirate. Answer in at most three sentences."
+```
+
+Run `terraform plan`. What does it want to change, and what does it leave alone? Apply it and try your app.
+You didn't rebuild anything: you only changed configuration. In the portal, Container app → **Revisions**
+shows the new revision.
+
+**B. Hit the wall.** Try to create something in your neighbour's resource group:
 
 ```bash
-cd ..
+az storage account create --name st<yourname>test --resource-group rg-workshop-<neighbour> --sku Standard_LRS
+```
+
+Why does it fail? Find the answer in the portal: your resource group → **Access control (IAM)** →
+**Check access** → *View my access*. Then do the same on `rg-workshop-shared`. Can you even see your
+neighbour's group in the list of resource groups?
+
+**C. What would this cost for real?** Open the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/)
+and estimate a month of this app with 100 users a day, each asking 10 questions. Add *Container Apps*
+(consumption) and *Azure OpenAI* for your model, and guess the tokens per question (a question plus answer is
+roughly 500 tokens). Which part costs the most?
+
+### 10. Clean up
+
+```bash
 terraform destroy
 ```
 
 Your resource group stays (it belongs to the instructor), but it should be empty afterwards.
+
+## Done early? Choose a level
+
+**Level 1: change the app.** Edit `app/app.py`: a different page layout, show the question history,
+or stream the answer. Test locally with `uv run`, then build and update with `v2` instead of `v1`.
+In the portal, Container app → **Revisions** lets you switch back to `v1`.
+
+**Level 2: let an AI assistant write Terraform, and you review it.** Ask GitHub Copilot (or another assistant)
+to add something to `main.tf`, for example a tag on every resource. It helps to install HashiCorp's own
+[Terraform skills](https://github.com/hashicorp/agent-skills) first: `npx skills add hashicorp/agent-skills`.
+The rule: **the AI writes the code, you read the plan.** Never type `yes` on a plan you don't understand.
+
+**Level 3: save every chat.** Add a Storage account and give your app's identity the
+*Storage Blob Data Contributor* role on it (you're allowed to hand out that role in your own group).
+Then save each question and answer as a blob from `app.py`, again without a key. Hints:
+
+- Terraform: `azurerm_storage_account`, `azurerm_storage_container` (use `storage_account_id`) and
+  `azurerm_role_assignment`, just like the existing ones.
+- Python: add `azure-storage-blob` to `requirements.txt` and use
+  `BlobServiceClient(account_url, credential=DefaultAzureCredential())`.
+- Pass the account URL to the app with a new `env` block, like `OPENAI_ENDPOINT`.
 
 ## Troubleshooting
 

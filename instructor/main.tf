@@ -44,6 +44,8 @@ locals {
   openai_user_role_id = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd"
   # Built-in role "AcrPull": read images from a container registry, nothing else.
   acr_pull_role_id = "7f951dda-4ed3-4680-a7ca-43fe172d538d"
+  # Built-in role "Storage Blob Data Contributor": read and write blobs (for the level 3 exercise).
+  blob_contributor_role_id = "ba92f5b4-2d11-453d-a403-e96b0029c9fe"
 }
 
 resource "random_string" "suffix" {
@@ -179,8 +181,8 @@ resource "azurerm_role_assignment" "trainee_rbac_admin_on_foundry" {
   EOT
 }
 
-# Let their app's identity pull images from their own registry, and nothing more:
-# they may only hand out the "AcrPull" role, only inside their own resource group.
+# Let their app's identity pull images from their own registry (and, for the level 3 exercise,
+# write blobs to their own storage): they may only hand out these two roles, only in their own group.
 resource "azurerm_role_assignment" "trainee_rbac_admin_on_own_rg" {
   for_each = var.trainees
 
@@ -196,7 +198,7 @@ resource "azurerm_role_assignment" "trainee_rbac_admin_on_own_rg" {
      )
      OR
      (
-      @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.acr_pull_role_id}}
+      @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.acr_pull_role_id}, ${local.blob_contributor_role_id}}
      )
     )
     AND
@@ -206,7 +208,7 @@ resource "azurerm_role_assignment" "trainee_rbac_admin_on_own_rg" {
      )
      OR
      (
-      @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.acr_pull_role_id}}
+      @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.acr_pull_role_id}, ${local.blob_contributor_role_id}}
      )
     )
   EOT

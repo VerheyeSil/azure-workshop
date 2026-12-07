@@ -34,3 +34,9 @@ variable "app_location" {
   description = "Region for your registry and container app"
   default     = "northeurope"
 }
+
+variable "system_prompt" {
+  type        = string
+  description = "How the model should behave. Change it, run terraform plan, and see what changes."
+  default     = "You are a helpful assistant. Answer in at most three sentences."
+}
