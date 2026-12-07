@@ -58,6 +58,29 @@ Invite links, in case the e-mail didn't arrive: `terraform output invite_links`.
 - **Reference pipeline:** `examples/pipeline-github-actions.yml` shows what a pipeline would automate.
   It is not run during the workshop.
 
+## Lessons from the dry run (3–7 Dec)
+
+| What happened | What to do |
+| --- | --- |
+| Free trial: model deployments and App Service fail with a quota of 0 | Upgrade to pay-as-you-go first (remaining credit stays until day 30), set a budget alert |
+| After the upgrade, App Service still had a limit of 0 for days; a quota request was rejected | Only a support request (*Service and subscription limits*) fixed it. Container Apps worked straight away, so the lab uses that |
+| West Europe / Sweden Central had no App Service capacity | Use North Europe for the apps; the model stays in Sweden Central |
+| `az login --use-device-code` fails with error 530035 | Security defaults block device code: use plain `az login --tenant <id>` |
+| A sign-in unused for a day expires (AADSTS700082) | Everyone runs `az login` again at the start of the lab |
+| New guests must set up MFA on first sign-in | Part of the pre-work, so it doesn't eat lab time |
+| Copying generated commands broke twice (quotes, missing newline) | The README commands now read their values from `terraform output` |
+| A new revision or role assignment takes a minute or a few | Tell trainees to wait before they debug |
+
+**Region check on 17 Dec** (as yourself), so you can send trainees an `app_location` that works:
+
+```bash
+az group create -n rg-region-test -l northeurope
+az containerapp env create -n env-test -g rg-region-test -l northeurope --logs-destination none
+az group delete -n rg-region-test --yes --no-wait
+```
+
+If the environment can't be created, try `norwayeast` and send that as `app_location`.
+
 ## 4. After the workshop and homework
 
 Your free credit runs out 30 days after sign-up; anything still running after that is charged to your card.
