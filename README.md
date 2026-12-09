@@ -17,19 +17,7 @@ Your laptop ──az login──▶ Azure (workshop tenant)
 
 ## Before the workshop
 
-1. Accept the guest invitation in your e-mail and set up two-step verification (Microsoft Authenticator app) when asked.
-2. Install: [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform](https://developer.hashicorp.com/terraform/install), [uv](https://docs.astral.sh/uv/getting-started/installation/) (it installs Python for you), [Git](https://git-scm.com/downloads) and [VS Code](https://code.visualstudio.com/).
-3. Check that everything works, including signing in:
-
-   ```bash
-   az version
-   terraform -version
-   uv --version
-   git --version
-   az login --tenant <tenant id from your instructor>
-   ```
-
-   Don't use `--use-device-code`: the workshop tenant blocks that sign-in method.
+Follow **[PREPARATION.md](PREPARATION.md)**: accept the invitation, install the tools and check that you can sign in (about 30 minutes).
 
 ## The lab
 
