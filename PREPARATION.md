@@ -33,7 +33,27 @@ brew tap hashicorp/tap && brew install hashicorp/tap/terraform
 brew install --cask visual-studio-code
 ```
 
-**Linux:** follow the install pages for [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli-linux), [Terraform](https://developer.hashicorp.com/terraform/install), [uv](https://docs.astral.sh/uv/getting-started/installation/) and [VS Code](https://code.visualstudio.com/); Git is usually already there.
+**Linux or WSL (Ubuntu/Debian, in bash):**
+
+```bash
+# Azure CLI
+curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+
+# Terraform (from HashiCorp's own package repository)
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt update && sudo apt install -y terraform git
+
+# uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# VS Code (Linux only; on WSL, install VS Code on Windows instead and add the "WSL" extension)
+sudo snap install code --classic
+```
+
+Other Linux distributions: see the install pages for [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli-linux), [Terraform](https://developer.hashicorp.com/terraform/install) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+> 💡 On WSL, `az login` may not open a browser by itself. If it prints a link, open that link in your Windows browser.
 
 Then, in VS Code, install the **HashiCorp Terraform** extension (Extensions icon on the left, search "HashiCorp Terraform").
 
