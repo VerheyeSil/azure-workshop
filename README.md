@@ -183,5 +183,6 @@ Then save each question and answer as a blob from `app.py`, again without a key.
 | `az acr build` fails | Check you ran it from the `lab` folder (it needs `./app`) |
 | Still the welcome page after updating | Wait a minute and refresh; check Container app → **Revisions** for errors |
 | App shows an error page | Container app → **Log stream** in the portal shows the real error |
+| `Error parsing netrc file` during `terraform init` | A login file on your machine confuses Terraform: run `export NETRC=/dev/null` (PowerShell: `$env:NETRC="NUL"`) in that terminal, then `terraform init` again |
 | `uv` not found right after installing | Open a new terminal so it picks up the new PATH |
 | Sign-in error 530035 | You used `--use-device-code`: run plain `az login --tenant <tenant id>` |
