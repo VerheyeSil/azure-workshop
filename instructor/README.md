@@ -67,7 +67,7 @@ right away, and will probably be asked to set up Microsoft Authenticator. For `a
   [ai.azure.com](https://ai.azure.com) on the shared Foundry resource and show the model deployment, the quota
   (tokens per minute), and the playground. Explain: the resource holds billing, network and the deployment;
   projects are workspaces inside it. Trainees can look along with their Reader role.
-- **Exercises A–C** (README step 9) are for everyone; **levels 1–3** are for whoever finishes early.
+- **Exercises A–C** (README step 9) are for everyone, **D** (change the app, ship v2) is optional; **levels 1–3** are for whoever finishes early.
   Level 3 needs the Storage Blob Data Contributor right, which this setup already gives them.
 - **Reference pipeline:** `examples/pipeline-github-actions.yml` shows what a pipeline would automate.
   It is not run during the workshop.

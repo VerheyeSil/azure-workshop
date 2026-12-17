@@ -116,7 +116,7 @@ At [portal.azure.com](https://portal.azure.com), make sure the workshop director
 - Container registry → **Repositories**: the image you built.
 - **rg-workshop-shared**: the Foundry resource. Can you change it? Why not?
 
-### 9. Three short exercises
+### 9. Short exercises
 
 **A. Change it with Terraform.** Add a line to `terraform.tfvars`:
 
@@ -143,6 +143,22 @@ and estimate a month of this app with 100 users a day, each asking 10 questions.
 (consumption) and *Azure OpenAI* for your model, and guess the tokens per question (a question plus answer is
 roughly 500 tokens). Which part costs the most?
 
+**D. Optional: change the app and ship a new version.** Open `app/app.py` and change something you can see:
+the greeting, the colours in the `<style>` block, or the system prompt's default. Check it on your laptop first:
+
+```bash
+uv run --python 3.12 --with-requirements app/requirements.txt app/app.py
+```
+
+Happy with it? Build and deploy it as `v2` (the same two commands as step 6, with `v2` instead of `v1`):
+
+```bash
+az acr build --registry $(terraform output -raw acr_name) --image chat-app:v2 ./app
+az containerapp update --name $(terraform output -raw app_name) --resource-group $(terraform output -raw resource_group) --image "$(terraform output -raw acr_login_server)/chat-app:v2"
+```
+
+Refresh your URL after a minute. In the portal, Container app → **Revisions** shows both versions.
+
 ### 10. Clean up
 
 ```bash
@@ -153,7 +169,7 @@ Your resource group stays (it belongs to the instructor), but it should be empty
 
 ## Done early? Choose a level
 
-**Level 1: change the app.** Edit `app/app.py`: a different page layout, show the question history,
+**Level 1: go further with the app.** Bigger changes than exercise D: show the question history,
 or stream the answer. Test locally with `uv run`, then build and update with `v2` instead of `v1`.
 In the portal, Container app → **Revisions** lets you switch back to `v1`.
 
