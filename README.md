@@ -66,7 +66,7 @@ terraform plan
 terraform apply
 ```
 
-Read the plan before you type `yes`: it should create **8** resources: a random number, a container registry,
+Read the plan before you type `yes`: it should create **7** resources: a random number, a container registry,
 an identity for your app, two role assignments for that identity, a Container Apps environment and the
 container app. The environment takes a few minutes.
 
