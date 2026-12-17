@@ -19,6 +19,20 @@ variable "trainees" {
   }
 }
 
+variable "local_trainees" {
+  type = map(object({
+    display_name = string
+    email        = optional(string)
+  }))
+  description = "Fallback for trainees whose guest invite doesn't work. Short name => display name and (optional) e-mail. They get a local account (name@<your tenant>.onmicrosoft.com) instead of an invite; the e-mail is only stored as contact info, not used to sign in."
+  default     = {}
+
+  validation {
+    condition     = alltrue([for k in keys(var.local_trainees) : can(regex("^[a-z][a-z0-9]{1,14}$", k))])
+    error_message = "Trainee names must be 2-15 characters: lowercase letters and digits, starting with a letter."
+  }
+}
+
 variable "model_name" {
   type        = string
   description = "Model to deploy. Check the Foundry model catalog if this one isn't available."

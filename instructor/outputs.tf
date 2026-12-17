@@ -8,6 +8,17 @@ output "invite_links" {
   value       = { for k, v in azuread_invitation.trainee : k => v.redeem_url }
 }
 
+output "local_trainee_logins" {
+  description = "Username and first-time password per local account. Show with: terraform output -json local_trainee_logins"
+  sensitive   = true
+  value = {
+    for k, u in azuread_user.local_trainee : k => {
+      username = u.user_principal_name
+      password = random_password.local_trainee[k].result
+    }
+  }
+}
+
 output "trainee_tfvars" {
   description = "Paste this into the lab instructions; each trainee only adds their own name."
   value       = <<-EOT

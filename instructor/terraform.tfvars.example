@@ -8,3 +8,10 @@ trainees = {
   # anna  = "anna@example.com"
   # bram  = "bram@example.com"
 }
+
+# Fallback: trainees whose guest invite doesn't work get a local account instead.
+# Move them out of `trainees` above and add them here (short name => display name and e-mail;
+# the e-mail is only contact info, they sign in with name@<your tenant>.onmicrosoft.com).
+local_trainees = {
+  # carla = { display_name = "Carla Jansen", email = "carla@example.com" }
+}

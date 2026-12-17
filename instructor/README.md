@@ -45,6 +45,20 @@ Send each trainee (by e-mail or chat, **not** in this public repo):
 
 Invite links, in case the e-mail didn't arrive: `terraform output invite_links`.
 
+**If a guest invite doesn't work** (the address bounces, or `apply` fails with *"Invitations are blocked for this
+directory due to suspicious activity"*), give that trainee a local account in your tenant instead: move them from
+`trainees` to `local_trainees` in `terraform.tfvars` (short name => display name and e-mail, which is stored as
+contact info only) and run `terraform apply`. They keep
+the same resource group name and roles. No e-mail is sent, so send them their login yourself:
+
+```bash
+terraform output -json local_trainee_logins
+```
+
+They sign in at portal.azure.com with that username (`name@<your tenant>.onmicrosoft.com`), must pick a new password
+right away, and will probably be asked to set up Microsoft Authenticator. For `az login` they use the same
+`--tenant`. An invite block applies to the whole tenant: open a support request in Entra ID to get it lifted.
+
 ## Running the lab (about 25 minutes for the main steps, measured in the dry run)
 
 - **Seating:** pair the trainee who has never used Azure with someone who has built a prototype before.
